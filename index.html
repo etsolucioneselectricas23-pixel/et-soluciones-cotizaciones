@@ -698,7 +698,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   <!-- SALIDAS -->
   <div class="card">
     <h2><span class="ic">5</span> Cantidad de salidas (puntos)</h2>
-    <p class="sub">Indica cuántas salidas hay; se agregan automáticamente materiales + mano de obra por cada una (paquete por punto, precio editable en los ítems).</p>
+    <p class="sub">Indica cuántas salidas hay; se agregan automáticamente materiales + mano de obra por cada una (paquete por punto o por metro de cinta LED, precio editable en los ítems).</p>
     <div class="switchrow">
       <div class="lbl">Incluir salidas / puntos<small>Cada salida = caja + accesorio + cable + instalación</small></div>
       <label class="sw"><input type="checkbox" id="sw_salidas"><span class="sl"></span></label>
@@ -709,6 +709,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div><label class="f">Interruptores</label><input id="s_inter" type="number" min="0" value="0"></div>
         <div><label class="f">Luminarias</label><input id="s_luces" type="number" min="0" value="0"></div>
         <div><label class="f">Salidas especiales (estufa, ducha, A/C)</label><input id="s_esp" type="number" min="0" value="0"></div>
+        <div><label class="f">Cinta LED (metros)</label><input id="s_led" type="number" min="0" value="0"></div>
       </div>
     </div>
   </div>
@@ -771,7 +772,7 @@ const EMPRESA = {
 /* ============ CATÁLOGO ============ */
 const CATS = [
   "Cables y conductores","Tubería y canalización","Cajas y accesorios",
-  "Tableros y protecciones","Tomas e interruptores","Luminarias",
+  "Tableros y protecciones","Tomas e interruptores","Luminarias","Cintas LED",
   "Puesta a tierra","Acometida","Mano de obra","Comercial / varios"
 ];
 // labor:true => no se escala con el rango de precios
@@ -864,6 +865,31 @@ const CATALOG = [
  {cat:"Luminarias",n:"Reflector LED 100 W (exterior)",u:"und",p:95000},
  {cat:"Luminarias",n:"Lámpara tipo bala LED 12 W",u:"und",p:35000},
  {cat:"Luminarias",n:"Sensor de movimiento para iluminación",u:"und",p:28000},
+ // --- Cintas LED
+ {cat:"Cintas LED",n:"Cinta LED 2835 12V alta densidad (120 LED/m)",u:"m",p:9000},
+ {cat:"Cintas LED",n:"Cinta LED 5050 12V (60 LED/m)",u:"m",p:12000},
+ {cat:"Cintas LED",n:"Cinta LED 5050 24V (60 LED/m)",u:"m",p:14000},
+ {cat:"Cintas LED",n:"Cinta LED RGB 5050 12V (multicolor)",u:"m",p:15000},
+ {cat:"Cintas LED",n:"Cinta LED RGBW 5050 12V (blanco + color)",u:"m",p:18000},
+ {cat:"Cintas LED",n:"Cinta LED COB 12V (luz continua sin puntos)",u:"m",p:16000},
+ {cat:"Cintas LED",n:"Cinta LED Neón Flex 12V (perfil flexible)",u:"m",p:22000},
+ {cat:"Cintas LED",n:"Cinta LED IP65/IP67 (exterior / humedad)",u:"m",p:18000},
+ {cat:"Cintas LED",n:"Fuente / transformador LED 12V 60 W",u:"und",p:45000},
+ {cat:"Cintas LED",n:"Fuente / transformador LED 12V 100 W",u:"und",p:65000},
+ {cat:"Cintas LED",n:"Fuente / transformador LED 12V 150 W",u:"und",p:90000},
+ {cat:"Cintas LED",n:"Fuente / transformador LED 24V 100 W",u:"und",p:75000},
+ {cat:"Cintas LED",n:"Controlador RGB + control remoto",u:"und",p:35000},
+ {cat:"Cintas LED",n:"Controlador WiFi inteligente (Tuya/Alexa/Google)",u:"und",p:55000},
+ {cat:"Cintas LED",n:"Dimer / regulador de intensidad para cinta LED",u:"und",p:28000},
+ {cat:"Cintas LED",n:"Perfil de aluminio para cinta LED (con difusor)",u:"m",p:18000},
+ {cat:"Cintas LED",n:"Difusor opal para perfil de cinta LED",u:"m",p:6000},
+ {cat:"Cintas LED",n:"Conector rápido para cinta LED",u:"und",p:4000},
+ {cat:"Cintas LED",n:"Conector en L / T para cinta LED",u:"und",p:5000},
+ {cat:"Cintas LED",n:"Clip / grapa de fijación para perfil (paquete)",u:"und",p:8000},
+ {cat:"Cintas LED",n:"Cable de conexión 2×0,5 mm² (fuente → cinta)",u:"m",p:2500},
+ {cat:"Cintas LED",n:"Cinta doble cara 3M para fijación",u:"und",p:8000},
+ {cat:"Cintas LED",n:"Tapón final / end cap para perfil",u:"und",p:2000},
+ {cat:"Cintas LED",n:"Mano de obra: instalación de cinta LED (por metro lineal)",u:"m",p:15000,labor:true},
  // --- Puesta a tierra
  {cat:"Puesta a tierra",n:"Varilla copperweld 5/8\" × 2,44 m (electrodo)",u:"und",p:45000},
  {cat:"Puesta a tierra",n:"Conector a varilla 5/8\" (perno partido, bronce)",u:"und",p:8000},
@@ -972,11 +998,12 @@ function planosBlock(){
 function salidasBlock(){
   if(!state.incluirSalidas) return [];
   const arr=[];
-  const tomas=parseInt(state.sTomas)||0, inter=parseInt(state.sInter)||0, luces=parseInt(state.sLuces)||0, esp=parseInt(state.sEsp)||0;
+  const tomas=parseInt(state.sTomas)||0, inter=parseInt(state.sInter)||0, luces=parseInt(state.sLuces)||0, esp=parseInt(state.sEsp)||0, led=parseFloat(state.sLed)||0;
   if(tomas>0) arr.push({cat:"Salidas / puntos",n:"Salida de tomacorriente doble (caja + toma + cable + instalación)",u:"und",base:45000,qty:tomas});
   if(inter>0) arr.push({cat:"Salidas / puntos",n:"Salida de interruptor sencillo (caja + interruptor + cable + instalación)",u:"und",base:37000,qty:inter});
   if(luces>0) arr.push({cat:"Salidas / puntos",n:"Salida de luminaria (caja + roseta + bombillo + instalación)",u:"und",base:38000,qty:luces});
   if(esp>0) arr.push({cat:"Salidas / puntos",n:"Salida especial estufa/ducha/A.C. (caja + toma especial + instalación)",u:"und",base:75000,qty:esp});
+  if(led>0) arr.push({cat:"Cintas LED",n:"Instalación de cinta LED (cinta + perfil + conexión, por metro)",u:"m",base:40000,qty:led});
   return arr.map(o=>({...o,auto:'salidas'}));
 }
 
@@ -991,7 +1018,7 @@ function rebuildAuto(){
 const state = {
   rango:'estandar', sistema:'monofasico', acometida:'ninguna', dist:20,
   tablero:'none', tuberia:'pvc', tierra:true, planos:false, planosVal:250000,
-  modalidad:'materiales', incluirSalidas:false, sTomas:0, sInter:0, sLuces:0, sEsp:0,
+  modalidad:'materiales', incluirSalidas:false, sTomas:0, sInter:0, sLuces:0, sEsp:0, sLed:0,
   mostrarPrecios:true, todoCosto:true, soloCableado:false, regatas:false
 };
 
@@ -1147,6 +1174,7 @@ function restore(){
   document.getElementById('salidas_row').style.display=state.incluirSalidas?'block':'none';
   document.getElementById('s_tomas').value=state.sTomas; document.getElementById('s_inter').value=state.sInter;
   document.getElementById('s_luces').value=state.sLuces; document.getElementById('s_esp').value=state.sEsp;
+  document.getElementById('s_led').value=state.sLed;
   document.getElementById('sw_precios').checked=state.mostrarPrecios;
 }
 function setIf(id,v){ if(v!==undefined && v!==null) document.getElementById(id).value=v; }
@@ -1350,7 +1378,7 @@ function init(){
   bindSw('sw_salidas','incluirSalidas',true,()=>{ document.getElementById('salidas_row').style.display = state.incluirSalidas?'block':'none'; });
   bindSw('sw_precios','mostrarPrecios',false);
   // cantidad de salidas
-  const smap = {s_tomas:'sTomas',s_inter:'sInter',s_luces:'sLuces',s_esp:'sEsp'};
+  const smap = {s_tomas:'sTomas',s_inter:'sInter',s_luces:'sLuces',s_esp:'sEsp',s_led:'sLed'};
   Object.keys(smap).forEach(id=>{
     document.getElementById(id).addEventListener('input', e=>{ state[smap[id]]=e.target.value; rebuildAuto(); save(); });
   });
