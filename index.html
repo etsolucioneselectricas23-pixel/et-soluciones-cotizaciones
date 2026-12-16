@@ -714,9 +714,25 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     </div>
   </div>
 
+  <!-- MANO DE OBRA -->
+  <div class="card">
+    <h2><span class="ic">6</span> Mano de obra (por actividad)</h2>
+    <p class="sub">Demarca y ajusta el valor de la mano de obra de cada actividad. Se incluye sola si la actividad está activa (acometida, puesta a tierra, tablero o salidas).</p>
+    <div class="grid">
+      <div><label class="f">Acometida aérea (global)</label><input id="mo_aca" type="number" min="0" step="10000" value="180000"></div>
+      <div><label class="f">Acometida subterránea (global)</label><input id="mo_sub" type="number" min="0" step="10000" value="220000"></div>
+      <div><label class="f">Puesta a tierra (global)</label><input id="mo_tierra" type="number" min="0" step="10000" value="110000"></div>
+      <div><label class="f">Tablero (global)</label><input id="mo_tablero" type="number" min="0" step="10000" value="150000"></div>
+      <div><label class="f">Por punto / salida (toma o interruptor)</label><input id="mo_punto" type="number" min="0" step="1000" value="18000"></div>
+      <div><label class="f">Por luminaria</label><input id="mo_luminaria" type="number" min="0" step="1000" value="22000"></div>
+      <div><label class="f">Punto especial (estufa/ducha/A.C.)</label><input id="mo_esp" type="number" min="0" step="1000" value="45000"></div>
+      <div><label class="f">Cinta LED (por metro)</label><input id="mo_led" type="number" min="0" step="1000" value="15000"></div>
+    </div>
+  </div>
+
   <!-- MATERIALES -->
   <div class="card">
-    <h2><span class="ic">6</span> Materiales (catálogo RETIE)</h2>
+    <h2><span class="ic">7</span> Materiales (catálogo RETIE)</h2>
     <p class="sub">Busca y toca <b>+</b> para agregar. Lista extensa de materiales certificados para instalaciones residenciales, comerciales e industriales.</p>
     <input class="search" id="f_search" placeholder="🔍 Buscar material (ej. cable, breaker, tablero, tubería...)">
     <div class="chiprow" id="f_cats"></div>
@@ -725,7 +741,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   <!-- ÍTEMS DE LA COTIZACIÓN -->
   <div class="card">
-    <h2><span class="ic">7</span> Ítems de la cotización <span class="badge" id="nitems">0</span></h2>
+    <h2><span class="ic">8</span> Ítems de la cotización <span class="badge" id="nitems">0</span></h2>
     <p class="sub">Ajusta cantidad y precio unitario. Los ítems marcados <b>M.O.</b> (mano de obra) no se afectan por el rango de precios.</p>
     <div id="sel_items"></div>
   </div>
@@ -733,8 +749,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   <div class="card" style="background:#fff9ec;border-color:#f0d9a8;">
     <h2><span class="ic" style="background:var(--gold2);color:#fff;">$</span> Resumen</h2>
     <div class="switchrow">
-      <div class="lbl">Mostrar precios en el PDF<small>Apágalo para que el PDF salga como relación de materiales (sin precios ni totales)</small></div>
+      <div class="lbl">Mostrar precios en el PDF<small>Apágalo para que el PDF salga sin precios ni totales</small></div>
       <label class="sw"><input type="checkbox" id="sw_precios" checked><span class="sl"></span></label>
+    </div>
+    <div class="switchrow">
+      <div class="lbl">Solo lista de materiales<small>El PDF sale sin mano de obra (puedes combinarlo con mostrar u ocultar precios)</small></div>
+      <label class="sw"><input type="checkbox" id="sw_solomat"><span class="sl"></span></label>
     </div>
     <div style="font-size:14px;">
       <div class="switchrow"><div class="lbl">Subtotal</div><b id="r_sub" style="font-size:16px;">$0</b></div>
@@ -968,7 +988,7 @@ function acometidaBlock(){
     arr.push({cat:"Acometida",n:"Aislador tipo carrete de porcelana + herraje",u:"und",base:6500,qty:2});
     arr.push({cat:"Acometida",n:"Conector de derivación tipo cuña/perno (aluminio)",u:"und",base:6000,qty:tri?4:2});
     arr.push({cat:"Acometida",n:"Abrazaderas, grapas y tornillería de fijación",u:"und",base:1200,qty:6});
-    arr.push({cat:"Acometida",n:"Mano de obra: instalación de acometida aérea",u:"glb",base:180000,qty:1,labor:true});
+    arr.push({cat:"Acometida",n:"Mano de obra: instalación de acometida aérea",u:"glb",base:state.mo.acometidaAerea,qty:1,labor:true});
   } else {
     arr.push({cat:"Acometida",n:"Excavación de zanja 0,30×0,60 m + relleno y compactación",u:"m",base:7500,qty:d});
     const cableN = mono?{n:"Cable de cobre THHN/THWN #8 AWG (fase + neutro)",m:2,p:3800}:bi?{n:"Cable de cobre THHN/THWN #8 AWG (2 fases + neutro)",m:3,p:3800}:{n:"Cable de cobre THHN/THWN #6 AWG (3 fases + neutro)",m:4,p:8500};
@@ -977,7 +997,7 @@ function acometidaBlock(){
     arr.push({cat:"Acometida",n:"Caja de paso / registro subterránea 30×30 cm",u:"und",base:35000,qty:1});
     arr.push({cat:"Acometida",n:mono?"Caja para medidor monofásica (metálica, exterior)":"Caja para medidor trifásica (metálica, exterior)",u:"und",base:mono?58000:220000,qty:1});
     arr.push({cat:"Acometida",n:"Accesorios (curvas, uniones, pegamento PVC, sellos)",u:"glb",base:18000,qty:1});
-    arr.push({cat:"Acometida",n:"Mano de obra: instalación de acometida subterránea",u:"glb",base:220000,qty:1,labor:true});
+    arr.push({cat:"Acometida",n:"Mano de obra: instalación de acometida subterránea",u:"glb",base:state.mo.acometidaSub,qty:1,labor:true});
   }
   return arr.map(o=>({...o,auto:'acometida'}));
 }
@@ -990,7 +1010,7 @@ function tierraBlock(){
     {cat:"Puesta a tierra",n:"Caja de inspección de puesta a tierra 30×30 cm",u:"und",base:32000,qty:1},
     {cat:"Puesta a tierra",n:"Soldadura exotérmica (molde + cartucho)",u:"und",base:28000,qty:1},
     {cat:"Puesta a tierra",n:"Bentonita / mejorador de resistividad del suelo",u:"und",base:22000,qty:1},
-    {cat:"Puesta a tierra",n:"Mano de obra: instalación del sistema de puesta a tierra",u:"glb",base:110000,qty:1,labor:true},
+    {cat:"Puesta a tierra",n:"Mano de obra: instalación del sistema de puesta a tierra",u:"glb",base:state.mo.tierra,qty:1,labor:true},
   ].map(o=>({...o,auto:'tierra'}));
 }
 function tableroBlock(){
@@ -1005,7 +1025,7 @@ function tableroBlock(){
   if(sys==='bifasico')  arr.push({cat:"Tableros y protecciones",n:"Totalizador principal 2P (bifásico)",u:"und",base:60000,qty:1});
   if(sys==='trifasico') arr.push({cat:"Tableros y protecciones",n:"Totalizador principal 3P (trifásico)",u:"und",base:120000,qty:1});
   arr.push({cat:"Tableros y protecciones",n:"Barraje de puesta a tierra (busbar) para tablero",u:"und",base:35000,qty:1});
-  arr.push({cat:"Tableros y protecciones",n:"Mano de obra: montaje y conexión de tablero de distribución",u:"glb",base:150000,qty:1,labor:true});
+  arr.push({cat:"Tableros y protecciones",n:"Mano de obra: montaje y conexión de tablero de distribución",u:"glb",base:state.mo.tablero,qty:1,labor:true});
   return arr.map(o=>({...o,auto:'tablero'}));
 }
 function planosBlock(){
@@ -1017,11 +1037,13 @@ function salidasBlock(){
   if(!state.incluirSalidas) return [];
   const arr=[];
   const tomas=parseInt(state.sTomas)||0, inter=parseInt(state.sInter)||0, luces=parseInt(state.sLuces)||0, esp=parseInt(state.sEsp)||0, led=parseFloat(state.sLed)||0;
-  if(tomas>0) arr.push({cat:"Salidas / puntos",n:"Salida de tomacorriente doble (caja + toma + cable + instalación)",u:"und",base:45000,qty:tomas});
-  if(inter>0) arr.push({cat:"Salidas / puntos",n:"Salida de interruptor sencillo (caja + interruptor + cable + instalación)",u:"und",base:37000,qty:inter});
-  if(luces>0) arr.push({cat:"Salidas / puntos",n:"Salida de luminaria (caja + roseta + bombillo + instalación)",u:"und",base:38000,qty:luces});
-  if(esp>0) arr.push({cat:"Salidas / puntos",n:"Salida especial estufa/ducha/A.C. (caja + toma especial + instalación)",u:"und",base:75000,qty:esp});
-  if(led>0) arr.push({cat:"Cintas LED",n:"Instalación de cinta LED (cinta + perfil + conexión, por metro)",u:"m",base:40000,qty:led});
+  const mo=state.mo;
+  if(tomas>0) arr.push({cat:"Salidas / puntos",n:"Salida de tomacorriente doble (caja + toma + cable)",u:"und",base:27000,qty:tomas});
+  if(inter>0) arr.push({cat:"Salidas / puntos",n:"Salida de interruptor sencillo (caja + interruptor + cable)",u:"und",base:19000,qty:inter});
+  if(tomas+inter>0) arr.push({cat:"Salidas / puntos",n:"Mano de obra: instalación por punto (toma/interruptor)",u:"und",base:mo.punto,qty:tomas+inter,labor:true});
+  if(luces>0){ arr.push({cat:"Salidas / puntos",n:"Salida de luminaria (caja + roseta + bombillo)",u:"und",base:16000,qty:luces}); arr.push({cat:"Salidas / puntos",n:"Mano de obra: instalación de luminaria",u:"und",base:mo.luminaria,qty:luces,labor:true}); }
+  if(esp>0){ arr.push({cat:"Salidas / puntos",n:"Salida especial estufa/ducha/A.C. (caja + toma especial)",u:"und",base:30000,qty:esp}); arr.push({cat:"Salidas / puntos",n:"Mano de obra: punto especial (estufa/ducha/A.C.)",u:"und",base:mo.especial,qty:esp,labor:true}); }
+  if(led>0){ arr.push({cat:"Cintas LED",n:"Cinta LED + perfil (material, por metro)",u:"m",base:25000,qty:led}); arr.push({cat:"Cintas LED",n:"Mano de obra: instalación de cinta LED (por metro)",u:"m",base:mo.led,qty:led,labor:true}); }
   return arr.map(o=>({...o,auto:'salidas'}));
 }
 
@@ -1037,7 +1059,8 @@ const state = {
   rango:'estandar', sistema:'monofasico', acometida:'ninguna', dist:20,
   tablero:'none', tuberia:'pvc', tierra:true, planos:false, planosVal:250000,
   modalidad:'materiales', incluirSalidas:false, sTomas:0, sInter:0, sLuces:0, sEsp:0, sLed:0,
-  mostrarPrecios:true, todoCosto:true, soloCableado:false, regatas:false
+  mostrarPrecios:true, soloMateriales:false, todoCosto:true, soloCableado:false, regatas:false,
+  mo:{ acometidaAerea:180000, acometidaSub:220000, tierra:110000, tablero:150000, punto:18000, luminaria:22000, especial:45000, led:15000 }
 };
 
 /* ============ RENDER ============ */
@@ -1108,11 +1131,12 @@ function addManualIdx(i){
   toast("Material agregado");
 }
 
-function totals(){
+function calcTotals(list){
   let sub=0;
-  items.forEach(it=>{ sub += effPrice(it)*it.qty; });
+  list.forEach(it=>{ sub += effPrice(it)*it.qty; });
   return {sub, iva:Math.round(sub*0.19), total:Math.round(sub*1.19)};
 }
+function totals(){ return calcTotals(items); }
 function renderTotals(){
   const {sub,iva,total} = totals();
   document.getElementById('r_sub').textContent = fmt(sub);
@@ -1194,6 +1218,8 @@ function restore(){
   document.getElementById('s_luces').value=state.sLuces; document.getElementById('s_esp').value=state.sEsp;
   document.getElementById('s_led').value=state.sLed;
   document.getElementById('sw_precios').checked=state.mostrarPrecios;
+  document.getElementById('sw_solomat').checked=!!state.soloMateriales;
+  if(state.mo){ setIf('mo_aca',state.mo.acometidaAerea); setIf('mo_sub',state.mo.acometidaSub); setIf('mo_tierra',state.mo.tierra); setIf('mo_tablero',state.mo.tablero); setIf('mo_punto',state.mo.punto); setIf('mo_luminaria',state.mo.luminaria); setIf('mo_esp',state.mo.especial); setIf('mo_led',state.mo.led); }
 }
 function setIf(id,v){ if(v!==undefined && v!==null) document.getElementById(id).value=v; }
 
@@ -1203,9 +1229,11 @@ function generarPDF(){
   const doc = new jsPDF('p','mm','a4');
   const W = 210, M = 14, CW = W - M*2;
   const navy=[11,32,55], gold=[200,138,43], grey=[90,100,110], dark=[40,46,54];
-  const t = totals();
-  const c = captureClient(), q = captureQuote();
   const conPrecios = state.mostrarPrecios;
+  const soloMat = state.soloMateriales;
+  const listItems = soloMat ? items.filter(i=>!i.labor) : items;
+  const t = calcTotals(listItems);
+  const c = captureClient(), q = captureQuote();
 
   // --- Encabezado
   let y = 12;
@@ -1224,7 +1252,7 @@ function generarPDF(){
 
   y = 47;
   doc.setTextColor(navy[0],navy[1],navy[2]); doc.setFont('helvetica','bold'); doc.setFontSize(16);
-  doc.text(conPrecios ? 'COTIZACIÓN' : 'RELACIÓN DE MATERIALES', W/2, y, {align:'center'});
+  doc.text(soloMat ? 'LISTA DE MATERIALES' : (conPrecios ? 'COTIZACIÓN' : 'RELACIÓN DE MATERIALES'), W/2, y, {align:'center'});
   y += 6;
   doc.setTextColor(dark[0],dark[1],dark[2]); doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
   doc.text(`N° COTIZACIÓN: ${q.num||'—'}      FECHA: ${q.fecha||'—'}      VÁLIDA HASTA: ${q.validez||'—'}      CIUDAD: ${q.ciudad||'—'}`, W/2, y, {align:'center'});
@@ -1260,11 +1288,11 @@ function generarPDF(){
 
   // --- Desglose
   doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(navy[0],navy[1],navy[2]);
-  doc.text(conPrecios ? 'DESGLOSE DE ÍTEMS Y PRECIOS' : 'RELACIÓN DE MATERIALES', M, y); y += 2.5;
+  doc.text(soloMat ? 'LISTA DE MATERIALES' : (conPrecios ? 'DESGLOSE DE ÍTEMS Y PRECIOS' : 'RELACIÓN DE MATERIALES'), M, y); y += 2.5;
 
   const body = [], cols = conPrecios ? ['#','DESCRIPCIÓN','CANT.','UND.','V. UNITARIO','V. TOTAL'] : ['#','DESCRIPCIÓN','CANT.','UND.'];
   let no=0, lastCat='';
-  items.forEach(it=>{
+  listItems.forEach(it=>{
     if(it.cat!==lastCat){ lastCat=it.cat;
       body.push([{content:it.cat.toUpperCase(), colSpan: conPrecios?6:4, styles:{fontStyle:'bold',textColor:navy,fillColor:[217,226,243]}}]);
     }
@@ -1277,7 +1305,7 @@ function generarPDF(){
       body.push([String(no), it.n, String(it.qty), it.u.toUpperCase()]);
     }
   });
-  if(!items.length) body.push([{content:'Sin ítems',colSpan:conPrecios?6:4}]);
+  if(!listItems.length) body.push([{content:'Sin ítems',colSpan:conPrecios?6:4}]);
   doc.autoTable({
     startY:y, margin:{left:M,right:M}, head:[cols],
     theme:'grid', body,
@@ -1290,10 +1318,11 @@ function generarPDF(){
   y = doc.lastAutoTable.finalY + 4;
 
   doc.setFont('helvetica','italic'); doc.setFontSize(7.8); doc.setTextColor(grey[0],grey[1],grey[2]);
-  doc.text(conPrecios
-    ? 'Nota: los valores unitarios se cotizan según el alcance y los precios del mercado. Rango aplicado: '+RANGOS[state.rango].l+'.'
-    : 'Relación de materiales sin precios. Las cantidades corresponden al proyecto descrito.', M, y); y += 8;
+  doc.text(soloMat
+    ? (conPrecios ? 'Lista de materiales (sin mano de obra). Rango aplicado: '+RANGOS[state.rango].l+'.' : 'Lista de materiales sin precios ni mano de obra.')
+    : (conPrecios ? 'Nota: los valores unitarios se cotizan según el alcance y los precios del mercado. Rango aplicado: '+RANGOS[state.rango].l+'.' : 'Relación de materiales sin precios. Las cantidades corresponden al proyecto descrito.'), M, y); y += 8;
 
+  if(!soloMat){
   // --- Alcance
   doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(navy[0],navy[1],navy[2]);
   doc.text('ALCANCE DE LA COTIZACIÓN  (marcar con X)', M, y); y += 5;
@@ -1324,6 +1353,7 @@ function generarPDF(){
   if(state.modalidad==='manoobra') obs.push('Modalidad SOLO MANO DE OBRA: los materiales son suministrados por el cliente.');
   obs.forEach((o,i)=>{ doc.text((i+1)+'. '+o, M, y, {maxWidth:CW}); y += 4.4; });
   y += 4;
+  }
 
   // --- Totales (cuadro a la derecha)
   if(conPrecios){
@@ -1343,6 +1373,7 @@ function generarPDF(){
     y += 6;
   }
 
+  if(!soloMat){
   // --- Firmas
   doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(dark[0],dark[1],dark[2]);
   const fx = M + CW/2;
@@ -1354,6 +1385,7 @@ function generarPDF(){
   doc.setFont('helvetica','bold'); doc.setTextColor(navy[0],navy[1],navy[2]);
   doc.text('CLIENTE', fx, y+9); doc.setFont('helvetica','normal'); doc.setTextColor(dark[0],dark[1],dark[2]);
   doc.text('Firma y cédula', fx, y+13.5);
+  }
 
   // --- Pie
   doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(grey[0],grey[1],grey[2]);
@@ -1395,6 +1427,11 @@ function init(){
   bindSw('sw_regatas','regatas',false);
   bindSw('sw_salidas','incluirSalidas',true,()=>{ document.getElementById('salidas_row').style.display = state.incluirSalidas?'block':'none'; });
   bindSw('sw_precios','mostrarPrecios',false);
+  bindSw('sw_solomat','soloMateriales',false);
+  const momap = {mo_aca:'acometidaAerea',mo_sub:'acometidaSub',mo_tierra:'tierra',mo_tablero:'tablero',mo_punto:'punto',mo_luminaria:'luminaria',mo_esp:'especial',mo_led:'led'};
+  Object.keys(momap).forEach(id=>{
+    document.getElementById(id).addEventListener('input', e=>{ state.mo[momap[id]]=parseFloat(e.target.value)||0; rebuildAuto(); save(); });
+  });
   // cantidad de salidas
   const smap = {s_tomas:'sTomas',s_inter:'sInter',s_luces:'sLuces',s_esp:'sEsp',s_led:'sLed'};
   Object.keys(smap).forEach(id=>{
