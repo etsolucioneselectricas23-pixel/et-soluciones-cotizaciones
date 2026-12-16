@@ -644,8 +644,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <div>
         <label class="f">Tubería</label>
         <select id="c_tuberia">
-          <option value="pvc">Tubería conduit PVC</option>
-          <option value="emt">Tubería conduit EMT (metálica)</option>
+          <option value="pvc">Tubería PVC Sch 40 (rígida)</option>
+          <option value="emt">Tubería EMT (metálica liviana)</option>
+          <option value="imc">Tubería IMC (galvanizada intermedia)</option>
+          <option value="rmc">Tubería RMC (galvanizada rígida)</option>
         </select>
       </div>
       <div class="full">
@@ -817,18 +819,31 @@ const CATALOG = [
  {cat:"Cables y conductores",n:"Cable UTP categoría 6 (datos)",u:"m",p:1800},
  {cat:"Cables y conductores",n:"Cable coaxial RG-6 (TV/antena)",u:"m",p:1500},
  // --- Tubería
- {cat:"Tubería y canalización",n:"Tubo conduit PVC 1/2\"",u:"m",p:1500},
- {cat:"Tubería y canalización",n:"Tubo conduit PVC 3/4\"",u:"m",p:2200},
- {cat:"Tubería y canalización",n:"Tubo conduit PVC 1\"",u:"m",p:3500},
- {cat:"Tubería y canalización",n:"Tubo conduit PVC 1 1/2\"",u:"m",p:5200},
- {cat:"Tubería y canalización",n:"Tubo conduit EMT 1/2\" (metálico)",u:"m",p:2600},
- {cat:"Tubería y canalización",n:"Tubo conduit EMT 3/4\" (metálico)",u:"m",p:3600},
- {cat:"Tubería y canalización",n:"Tubo conduit EMT 1\" (metálico)",u:"m",p:5200},
- {cat:"Tubería y canalización",n:"Curva conduit PVC 1/2\"",u:"und",p:1200},
- {cat:"Tubería y canalización",n:"Curva conduit PVC 3/4\"",u:"und",p:1800},
- {cat:"Tubería y canalización",n:"Curva conduit EMT 1/2\"",u:"und",p:3500},
- {cat:"Tubería y canalización",n:"Unión conduit PVC 1/2\"",u:"und",p:800},
- {cat:"Tubería y canalización",n:"Unión conduit PVC 3/4\"",u:"und",p:1000},
+ {cat:"Tubería y canalización",n:"Tubo conduit PVC Sch 40 1/2\" (rígido)",u:"m",p:1800},
+ {cat:"Tubería y canalización",n:"Tubo conduit PVC Sch 40 3/4\" (rígido)",u:"m",p:2600},
+ {cat:"Tubería y canalización",n:"Tubo conduit PVC Sch 40 1\" (rígido)",u:"m",p:4200},
+ {cat:"Tubería y canalización",n:"Tubo conduit PVC Sch 40 1 1/2\" (rígido)",u:"m",p:6000},
+ {cat:"Tubería y canalización",n:"Tubo conduit PVC Sch 40 2\" (rígido)",u:"m",p:9000},
+ {cat:"Tubería y canalización",n:"Tubo conduit EMT 1/2\" (metálica liviana)",u:"m",p:2600},
+ {cat:"Tubería y canalización",n:"Tubo conduit EMT 3/4\" (metálica liviana)",u:"m",p:3600},
+ {cat:"Tubería y canalización",n:"Tubo conduit EMT 1\" (metálica liviana)",u:"m",p:5200},
+ {cat:"Tubería y canalización",n:"Tubo conduit IMC galvanizado 1/2\"",u:"m",p:7500},
+ {cat:"Tubería y canalización",n:"Tubo conduit IMC galvanizado 3/4\"",u:"m",p:9500},
+ {cat:"Tubería y canalización",n:"Tubo conduit IMC galvanizado 1\"",u:"m",p:13000},
+ {cat:"Tubería y canalización",n:"Tubo conduit RMC galvanizado 1/2\" (rígido)",u:"m",p:10000},
+ {cat:"Tubería y canalización",n:"Tubo conduit RMC galvanizado 3/4\" (rígido)",u:"m",p:12500},
+ {cat:"Tubería y canalización",n:"Tubo conduit RMC galvanizado 1\" (rígido)",u:"m",p:16000},
+ {cat:"Tubería y canalización",n:"Tubo conduit RMC galvanizado 1 1/2\" (rígido)",u:"m",p:22000},
+ {cat:"Tubería y canalización",n:"Curva PVC Sch 40 1/2\"",u:"und",p:1500},
+ {cat:"Tubería y canalización",n:"Curva PVC Sch 40 3/4\"",u:"und",p:2000},
+ {cat:"Tubería y canalización",n:"Curva EMT 1/2\"",u:"und",p:3500},
+ {cat:"Tubería y canalización",n:"Curva IMC/RMC galvanizada 1/2\"",u:"und",p:6500},
+ {cat:"Tubería y canalización",n:"Unión PVC Sch 40 1/2\"",u:"und",p:1000},
+ {cat:"Tubería y canalización",n:"Unión PVC Sch 40 3/4\"",u:"und",p:1200},
+ {cat:"Tubería y canalización",n:"Unión IMC/RMC galvanizada 1/2\"",u:"und",p:4000},
+ {cat:"Tubería y canalización",n:"Conector EMT a caja 1/2\"",u:"und",p:1500},
+ {cat:"Tubería y canalización",n:"Conector IMC/RMC a caja 1/2\"",u:"und",p:3500},
+ {cat:"Tubería y canalización",n:"Boquilla y contratuerca metálica (EMT/IMC/RMC)",u:"und",p:800},
  {cat:"Tubería y canalización",n:"Canaleta plástica (regata) 20×12 mm",u:"m",p:4500},
  {cat:"Tubería y canalización",n:"Canaleta plástica (regata) 32×12 mm",u:"m",p:6500},
  {cat:"Tubería y canalización",n:"Canaleta plástica (regata) 40×25 mm",u:"m",p:9000},
@@ -983,7 +998,7 @@ function acometidaBlock(){
     if(mono) arr.push({cat:"Acometida",n:"Cable dúplex trenzado de aluminio 2×8 AWG (bajante aérea)",u:"m",base:5800,qty:m});
     if(bi)   arr.push({cat:"Acometida",n:"Cable triplex trenzado de aluminio 3×8 AWG (bajante aérea bifásica)",u:"m",base:8000,qty:m});
     if(tri)  arr.push({cat:"Acometida",n:"Cable cuádruplex trenzado de aluminio 3×6+1×8 AWG (bajante trifásica)",u:"m",base:12500,qty:m});
-    arr.push({cat:"Acometida",n:"Tubo conduit PVC 1/2\" (bajante y protección a medidor)",u:"und",base:12000,qty:1});
+    arr.push({cat:"Acometida",n:"Tubo conduit PVC Sch 40 1/2\" (bajante y protección a medidor)",u:"und",base:12000,qty:1});
     arr.push({cat:"Acometida",n:mono?"Caja para medidor monofásica (metálica, exterior)":"Caja para medidor trifásica (metálica, exterior)",u:"und",base:mono?58000:220000,qty:1});
     arr.push({cat:"Acometida",n:"Aislador tipo carrete de porcelana + herraje",u:"und",base:6500,qty:2});
     arr.push({cat:"Acometida",n:"Conector de derivación tipo cuña/perno (aluminio)",u:"und",base:6000,qty:tri?4:2});
@@ -993,7 +1008,7 @@ function acometidaBlock(){
     arr.push({cat:"Acometida",n:"Excavación de zanja 0,30×0,60 m + relleno y compactación",u:"m",base:7500,qty:d});
     const cableN = mono?{n:"Cable de cobre THHN/THWN #8 AWG (fase + neutro)",m:2,p:3800}:bi?{n:"Cable de cobre THHN/THWN #8 AWG (2 fases + neutro)",m:3,p:3800}:{n:"Cable de cobre THHN/THWN #6 AWG (3 fases + neutro)",m:4,p:8500};
     arr.push({cat:"Acometida",n:cableN.n,u:"m",base:cableN.p,qty:cableN.m*m});
-    arr.push({cat:"Acometida",n:"Tubo conduit PVC 1\" (protección subterránea)",u:"m",base:3500,qty:m});
+    arr.push({cat:"Acometida",n:"Tubo conduit PVC Sch 40 1\" (protección subterránea)",u:"m",base:4200,qty:m});
     arr.push({cat:"Acometida",n:"Caja de paso / registro subterránea 30×30 cm",u:"und",base:35000,qty:1});
     arr.push({cat:"Acometida",n:mono?"Caja para medidor monofásica (metálica, exterior)":"Caja para medidor trifásica (metálica, exterior)",u:"und",base:mono?58000:220000,qty:1});
     arr.push({cat:"Acometida",n:"Accesorios (curvas, uniones, pegamento PVC, sellos)",u:"glb",base:18000,qty:1});
@@ -1281,7 +1296,7 @@ function generarPDF(){
   const SYS = {monofasico:'Monofásico 120 V',bifasico:'Bifásico 208/240 V',trifasico:'Trifásico 220 V'};
   const ACO = {ninguna:'Sin acometida',aerea_mono:'Acometida aérea monofásica',aerea_bi:'Acometida aérea bifásica',aerea_tri:'Acometida aérea trifásica',sub_mono:'Acometida subterránea monofásica',sub_bi:'Acometida subterránea bifásica',sub_tri:'Acometida subterránea trifásica'};
   const TAB = {none:'Sin tablero',t4:'Tablero 4 cto',t6:'Tablero 6 cto',t8:'Tablero 8 cto',t12:'Tablero 12 cto',t18:'Tablero 18 cto',t24:'Tablero 24 cto',t36:'Tablero 36 cto'};
-  const TUB = {pvc:'Tubería PVC',emt:'Tubería EMT'};
+  const TUB = {pvc:'Tubería PVC Sch 40',emt:'Tubería EMT',imc:'Tubería IMC (galvanizada)',rmc:'Tubería RMC (galvanizada rígida)'};
   doc.setFontSize(8); doc.setTextColor(grey[0],grey[1],grey[2]);
   doc.text('Configuración: '+SYS[state.sistema]+'  ·  '+TUB[state.tuberia]+'  ·  '+TAB[state.tablero]+'  ·  '+ACO[state.acometida]+'  ·  '+(state.modalidad==='manoobra'?'Solo mano de obra':'Con materiales'), M, y+10, {maxWidth:CW});
   y += 16;
